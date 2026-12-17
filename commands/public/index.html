@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KRØNŌS MD - Master Of Time</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Outfit',sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--gold:#FFD700;--gold2:#FFB800;--emerald:#00D68F;--cream:#FFF8E1;--black:#080600}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;color:#fff;overflow-x:hidden;background:#080600}
+#bgVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+#bgOverlay{position:fixed;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,6,0,.55),rgba(8,6,0,.82));pointer-events:none}
+#bgOverlay::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 25%,transparent 0%,rgba(8,6,0,.85) 100%)}
+.goldDust{position:fixed;width:5px;height:5px;background:#FFD700;border-radius:50%;z-index:2;pointer-events:none;box-shadow:0 0 12px #FFD700;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:100;background:#080600;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .6s,visibility .6s}
+#loader.hide{opacity:0;visibility:hidden}
+#loaderVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.30;pointer-events:none}
+#loaderContent{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center}
+.clockRing{width:128px;height:128px;border-radius:50%;border:3px solid rgba(255,215,0,.25);display:grid;place-items:center;position:relative;background:rgba(0,0,0,.55);box-shadow:0 0 40px rgba(255,215,0,.35)}
+.clockRing::before{content:'';position:absolute;inset:8px;border-radius:50%;border:1px dashed rgba(255,215,0,.5);animation:spin 6s linear infinite}
+.clockRing b{font-size:52px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loaderTitle{font-family:'Cinzel',serif;font-size:38px;font-weight:900;letter-spacing:3px;line-height:1;margin-top:18px}
+.loaderTitle span{background:linear-gradient(90deg,#FFD700,#FFB800,#00D68F,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:grad 2s linear infinite}
+@keyframes grad{to{background-position:200% center}}
+.loaderSub{color:#FFF8E1;font-size:13px;margin-top:10px;font-weight:600;line-height:1.6;text-shadow:0 2px 10px #000}
+.loaderSub b{color:#FFD700}
+.progressWrap{width:min(340px,86%);margin-top:22px}
+.progressTop{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:8px}
+#pct{color:#FFD700;font-family:'JetBrains Mono',monospace;font-size:20px}
+.progressBar{height:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,215,0,.4);border-radius:100px;overflow:hidden}
+.progressFill{height:100%;width:0%;background:linear-gradient(90deg,#FFB800,#FFD700,#00D68F);background-size:200% auto;border-radius:100px;animation:grad 1s linear infinite;transition:width .15s}
+.loaderFooter{margin-top:16px;font-size:10px;letter-spacing:2.5px;color:#D4C88A;font-weight:800}
+/* MAIN */
+#main{position:relative;z-index:3;width:100%;max-width:452px;opacity:0;transform:translateY(18px) scale(.98);transition:.55s}
+#main.show{opacity:1;transform:translateY(0) scale(1)}
+.card{position:relative;background:rgba(12,10,2,.85);backdrop-filter:blur(14px);border:1px solid rgba(255,215,0,.35);border-radius:32px;padding:22px 20px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 60px rgba(255,215,0,.12);overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#FFB800,#FFD700,#00D68F,#FFD700);background-size:200% auto;animation:grad 3s linear infinite}
+.topRow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,214,143,.14);border:1px solid rgba(0,214,143,.5);color:#7CFFD0;font-size:10px;font-weight:800;letter-spacing:1px;padding:7px 11px;border-radius:100px}
+.pill i{width:7px;height:7px;background:#00D68F;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(0,214,143,0)}100%{box-shadow:0 0 0 0 rgba(0,214,143,0)}}
+.ver{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#FFD700;background:rgba(255,215,0,.08);padding:7px 10px;border-radius:100px;border:1px solid rgba(255,215,0,.3)}
+.logoImg{width:108px;height:108px;border-radius:50%;object-fit:cover;margin:6px auto 10px;display:block;border:3px solid #FFD700;box-shadow:0 0 35px rgba(255,215,0,.6),0 0 35px rgba(0,214,143,.3);animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+h1{font-family:'Cinzel',serif;font-size:33px;font-weight:900;letter-spacing:2px;line-height:1}
+h1 span{background:linear-gradient(90deg,#FFD700,#00D68F);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{font-size:13px;color:#EDE6C8;margin:8px 0 16px;line-height:1.6;font-weight:500}
+.tagline b{color:#FFD700;background:rgba(255,215,0,.12);padding:2px 8px;border-radius:100px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.stat{background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.18);border-radius:16px;padding:11px 6px}
+.stat b{display:block;font-size:15px;color:#FFD700}
+.stat small{font-size:10px;color:#C9BE8A;font-weight:700}
+.inputBox{text-align:left}
+.inputBox label{font-size:11px;font-weight:800;letter-spacing:1px;margin-left:4px;color:#FFEFA0}
+.inputRow{display:flex;gap:8px;margin-top:7px}
+.flag{background:#1A1600;border:1px solid #4A3E00;border-radius:16px;padding:0 14px;display:flex;align-items:center;font-size:20px}
+input{flex:1;width:100%;padding:16px 14px;border-radius:16px;border:2px solid #3A3200;background:rgba(0,0,0,.55);color:#fff;font-size:17px;outline:none;font-weight:700}
+input:focus{border-color:#FFD700;box-shadow:0 0 0 3px rgba(255,215,0,.18)}
+.hint{font-size:11px;color:#C9BE8A;margin:7px 0 0 4px;font-weight:600}
+button{width:100%;margin-top:16px;padding:17px;border:none;border-radius:18px;cursor:pointer;background:linear-gradient(90deg,#FFB800,#FFD700,#00D68F);background-size:200% auto;color:#000;font-weight:900;font-size:16px;box-shadow:0 12px 28px rgba(255,215,0,.4);transition:.2s}
+button:hover{background-position:200% center}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.7}
+#msg{margin-top:12px;min-height:18px;font-size:13px;font-weight:700}
+.status{color:#7CFFD0}.error{color:#FF7A7A;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.code{margin-top:16px;display:none;background:linear-gradient(180deg,#1A1600,#001A12);border:2px dashed #FFD700;border-radius:22px;padding:18px 14px 14px;animation:pop .4s}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.code small{font-size:10px;letter-spacing:2px;color:#FFEFA0;font-weight:800}
+.code b{display:block;font-family:'JetBrains Mono',monospace;font-size:42px;letter-spacing:10px;color:#FFD700;margin:8px 0 2px;text-shadow:0 0 22px rgba(255,215,0,.7)}
+.timer{font-size:12px;color:#FFB800;font-weight:800}
+.copyBtn{margin-top:12px;background:#fff;color:#000;padding:13px;font-size:14px;box-shadow:none}
+.waBtn{background:#25D366;color:#fff;margin-top:10px;box-shadow:0 10px 22px rgba(37,211,102,.35)}
+.successBox{display:none;margin-top:14px;background:#002A1A;border:2px solid #00D68F;border-radius:16px;padding:14px;font-size:14px;font-weight:800;color:#7CFFD0;animation:pop .4s}
+.stepProgress{display:flex;justify-content:space-between;margin:18px 0 0;position:relative}
+.stepProgress::before{content:'';position:absolute;top:13px;left:12%;right:12%;height:3px;background:#3A3200;z-index:0}
+.stepProgress .sp{position:relative;z-index:1;text-align:center;flex:1}
+.stepProgress .sp i{width:27px;height:27px;border-radius:50%;background:#2A2400;color:#FFD700;font-style:normal;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;border:2px solid #4A3E00}
+.stepProgress .sp.active i{background:linear-gradient(135deg,#FFD700,#00D68F);color:#000;border-color:transparent}
+.stepProgress .sp small{font-size:9px;font-weight:800;color:#999}.stepProgress .sp.active small{color:#FFD700}
+.steps{margin-top:14px;background:rgba(255,215,0,.05);border:1px solid rgba(255,215,0,.15);border-radius:20px;padding:14px;text-align:left}
+.steps h3{font-size:13px;margin-bottom:10px;color:#FFD700}
+.step{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#EDE6C8;line-height:1.5;margin-bottom:9px;font-weight:500}.step:last-child{margin-bottom:0}
+.num{width:23px;height:23px;min-width:23px;border-radius:50%;background:linear-gradient(135deg,#FFD700,#00D68F);color:#000;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.step b{color:#fff}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions button{background:#1A1600;color:#FFD700;border:1px solid #4A3E00;box-shadow:none;padding:11px;font-size:12px;margin:0}
+.actions button.on{background:linear-gradient(90deg,#FFD700,#00D68F);color:#000;border-color:transparent}
+.footer{margin-top:14px;font-size:11px;color:#A99F6A}.footer b{color:#FFD700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.chips span{font-size:10px;font-weight:800;background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.2);padding:6px 10px;border-radius:100px;color:#FFEFA0}
+.confetti{position:fixed;top:-10px;z-index:200;pointer-events:none;animation:confFall linear forwards}
+@keyframes confFall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<video id="bgVideo" autoplay muted loop playsinline preload="auto" src="https://files.catbox.moe/2trg1n.mp4"></video>
+<div id="bgOverlay"></div>
+
+<div id="loader">
+  <video id="loaderVideo" autoplay muted loop playsinline preload="auto" src="https://files.catbox.moe/2trg1n.mp4"></video>
+  <div id="loaderContent">
+    <div class="clockRing"><b>⏳</b></div>
+    <div class="loaderTitle">KRØNŌS <span>MD</span></div>
+    <p class="loaderSub">⏳ Bending time for you...<br><b>The God of Time is waking up.</b> 👑</p>
+    <div class="progressWrap"><div class="progressTop"><span id="loadText">Turning clock...</span><span id="pct">0%</span></div><div class="progressBar"><div class="progressFill" id="fill"></div></div></div>
+    <div class="loaderFooter">KRØNŌS MD • GOD OF TIME • V1</div>
+  </div>
+</div>
+
+<div id="main"><div class="card">
+  <div class="topRow"><span class="pill"><i></i> TIME ACTIVE • ONLINE</span><span class="ver">V1 • TIME</span></div>
+  <img class="logoImg" src="kronos-logo.png" alt="KRONOS MD" onerror="this.style.display='none'">
+  <h1>KRØNŌS <span>MD</span></h1>
+  <p class="tagline">The Bot that controls time.<br><b>No coding needed</b> — pair in 30 seconds, rule forever.</p>
+  <div class="stats"><div class="stat"><b id="clock">--:--</b><small>⏰ TIME</small></div><div class="stat"><b>👑 KING</b><small>RANK</small></div><div class="stat"><b id="visitors">5,204</b><small>👥 USERS</small></div></div>
+  <div class="inputBox"><label>WHATSAPP NUMBER</label><div class="inputRow"><div class="flag">🌍</div><input id="number" type="tel" inputmode="numeric" placeholder="234 807 156 915" /></div><div class="hint">Example: 234807156915 — with country code, no +, no spaces</div></div>
+  <button id="btn" onclick="getCode()">⏳ GET TIME CODE</button><div id="msg"></div>
+  <div class="code" id="codeBox"><small>👑 YOUR KRØNŌS CODE</small><b id="codeText">--------</b><div class="timer">⏳ Expires in <b id="timer">60</b> seconds</div><button class="copyBtn" onclick="copyCode()">📋 COPY CODE</button><button class="waBtn" onclick="openWhatsApp()">💬 OPEN WHATSAPP →</button></div>
+  <div class="successBox" id="successBox">👑 TIME UNLOCKED! Your bot is ONLINE ✅<br><span style="font-size:12px;color:#B9FFE8;font-weight:600">Go to WhatsApp → You are now the Time Lord</span></div>
+  <div class="stepProgress"><div class="sp active" id="sp1"><i>1</i><small>NUMBER</small></div><div class="sp" id="sp2"><i>2</i><small>CODE</small></div><div class="sp" id="sp3"><i>3</i><small>LINK</small></div><div class="sp" id="sp4"><i>4</i><small>ONLINE</small></div></div>
+  <div class="steps"><h3>📱 How to link in 4 steps:</h3><div class="step"><div class="num">1</div><div>Open <b>WhatsApp</b> on your phone</div></div><div class="step"><div class="num">2</div><div>Go to <b>Settings → Linked Devices → Link a Device</b></div></div><div class="step"><div class="num">3</div><div>Tap <b>Link with phone number instead</b></div></div><div class="step"><div class="num">4</div><div>Enter the <b>8-digit code</b> above — Done! ✅</div></div></div>
+  <div class="chips"><span>⏳ TIME MASTER</span><span>🤖 AI + GAMES</span><span>🎵 MUSIC</span><span>🛡️ ANTI-LINK</span><span>👑 KING BOT</span></div>
+  <div class="actions"><button id="videoBtn" class="on" onclick="toggleVideo()">🎬 VIDEO: ON</button><button onclick="replayLoader()">⏳ REWIND TIME</button></div>
+  <div class="footer">KRØNŌS MD • <b>V1 God of Time Edition</b> • Your session is private</div>
+</div></div>
+<script>
+let videoOn=true;
+function toggleVideo(){ videoOn=!videoOn; const v=document.getElementById('bgVideo'); if(videoOn){ v.style.display='block'; v.play().catch(()=>{}); document.getElementById('videoBtn').innerText='🎬 VIDEO: ON'; } else{ v.style.display='none'; v.pause(); document.getElementById('videoBtn').innerText='🎬 VIDEO: OFF'; } document.getElementById('videoBtn').classList.toggle('on',videoOn); }
+function fireConfetti(){ for(let i=0;i<60;i++){ let c=document.createElement('div'); c.className='confetti'; c.innerText=['👑','⏳','✨','💛','⭐','💎'][Math.floor(Math.random()*6)]; c.style.left=Math.random()*100+'%'; c.style.fontSize=(14+Math.random()*16)+'px'; c.style.animationDuration=(2+Math.random()*2)+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),4000); } try{ navigator.vibrate([100,50,100]); }catch{} }
+setInterval(()=>{ const d=new Date(); document.getElementById('clock').innerText=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); },1000);
+function replayLoader(){ document.getElementById('loader').classList.remove('hide'); document.getElementById('main').classList.remove('show'); p=0; }
+function openWhatsApp(){ window.open('https://wa.me/','_blank'); }
+let p=0; const fill=document.getElementById('fill'),pct=document.getElementById('pct'),loadText=document.getElementById('loadText');
+const texts={0:'Turning clock...',20:'Sand falling ⏳',40:'Gears turning ⚙️',60:'Time bending 🌀',80:'Almost there 👑',95:'TIME UNLOCKED...!'};
+function startLoader(){ clearInterval(window._li); window._li=setInterval(()=>{ p+=Math.floor(Math.random()*3)+1; if(p>100)p=100; fill.style.width=p+'%'; pct.innerText=p+'%'; let t='Turning clock...'; for(let k in texts){ if(p>=k) t=texts[k]; } loadText.innerText=t; if(p>=100){ clearInterval(window._li); try{ navigator.vibrate(200);}catch{} setTimeout(()=>{ document.getElementById('loader').classList.add('hide'); document.getElementById('main').classList.add('show'); },500); } },38); } startLoader();
+let currentCode='',countdownInt=null,checkInt=null;
+function copyCode(){ if(!currentCode)return; navigator.clipboard.writeText(currentCode).then(()=>{const b=document.querySelector('.copyBtn');b.innerText='✅ COPIED!';setTimeout(()=>b.innerText='📋 COPY CODE',1500);}); }
+function startTimer(){ let sec=60; document.getElementById('timer').innerText=sec; clearInterval(countdownInt); countdownInt=setInterval(()=>{ sec--; document.getElementById('timer').innerText=sec; if(sec<=0){clearInterval(countdownInt); document.getElementById('msg').innerHTML='<div class="error">Code expired. Tap GET TIME CODE again.</div>';} },1000); }
+function setStep(n){ for(let i=1;i<=4;i++) document.getElementById('sp'+i).classList.toggle('active',i<=n); }
+async function getCode(){
+  const input=document.getElementById('number'); let number=input.value.trim().replace(/\D/g,'');
+  const btn=document.getElementById('btn'),msg=document.getElementById('msg'),codeBox=document.getElementById('codeBox');
+  document.getElementById('successBox').style.display='none';
+  if(!number||number.length<10){ msg.innerHTML='<div class="error">❌ Enter number with country code - e.g 234807156915</div>'; input.focus(); return; }
+  btn.disabled=true; btn.innerText='⏳ BENDING TIME...'; msg.innerHTML='<div class="status">🔄 Generating your KRØNŌS code...</div>'; setStep(1);
+  try{
+    const res=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number})});
+    const data=await res.json();
+    if(data.success&&data.pairingCode){ currentCode=data.pairingCode; codeBox.style.display='block'; document.getElementById('codeText').innerText=data.pairingCode; msg.innerHTML='<div class="status">✅ Code ready! Copy it & paste in WhatsApp</div>'; startTimer(); setStep(2); clearInterval(checkInt);
+      checkInt=setInterval(async()=>{ try{ const s=await fetch('/api/status/'+number).then(r=>r.json()); if(s.session&&s.session.status==='online'){ document.getElementById('successBox').style.display='block'; msg.innerHTML='<div class="status">👑 TIME UNLOCKED!</div>'; setStep(4); fireConfetti(); clearInterval(checkInt); clearInterval(countdownInt);} }catch{} },4000);
+    } else if(data.paired||data.status==='online'){ msg.innerHTML='<div class="status">✅ Already ONLINE!</div>'; document.getElementById('successBox').style.display='block'; setStep(4); fireConfetti();
+    } else { msg.innerHTML='<div class="error">❌ '+(data.error||'Try again in 5 seconds')+'</div>'; }
+  }catch(e){ msg.innerHTML='<div class="error">❌ Server error, try again</div>'; }
+  btn.disabled=false; btn.innerText='⏳ GET TIME CODE';
+}
+for(let i=0;i<14;i++){let s=document.createElement('div');s.className='goldDust';s.style.left=Math.random()*100+'%';s.style.animationDuration=(3+Math.random()*4)+'s';s.style.animationDelay=(Math.random()*3)+'s';document.body.appendChild(s)}
+</script>
+</body>
+</html>
